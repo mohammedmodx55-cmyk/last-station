@@ -69,13 +69,14 @@ const synth = {
 /** تشغيل صوت؛ pos اختياري {x,y,z} لجعله مكانيًا */
 function play(name, pos) {
   if (!ctx || ctx.state !== 'running') return;
-  let dest = sfxBus;
+  const bus = name === 'drip' ? ambBus : sfxBus;   // قطرات الماء تتبع منزلق «أصوات البيئة»
+  let dest = bus;
   if (pos) {
     const p = ctx.createPanner();
     p.panningModel = 'equalpower'; p.refDistance = 3; p.rolloffFactor = 0.8;
     if (p.positionX) { p.positionX.value = pos.x; p.positionY.value = pos.y ?? 1.5; p.positionZ.value = pos.z; }
     else p.setPosition(pos.x, pos.y ?? 1.5, pos.z);
-    p.connect(sfxBus); dest = p;
+    p.connect(bus); dest = p;
   }
   if (files[name]) {
     const s = ctx.createBufferSource(); s.buffer = files[name]; s.connect(dest); s.start();

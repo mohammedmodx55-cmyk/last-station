@@ -10,6 +10,7 @@
 </head>
 <body>
 <canvas id="view"></canvas>
+<div id="vignette"></div>
 
 <div id="hud" hidden>
   <div id="objective"></div>
@@ -19,6 +20,7 @@
   <div id="crosshair"></div>
   <div id="prompt"></div>
   <div id="thought"></div>
+  <div id="notice">الأداء منخفض؟ جرّب «جودة منخفضة» من الإعدادات</div>
   <div id="stick"><div id="knob"></div></div>
   <div id="actions">
     <button id="use" disabled>تفاعل</button>
@@ -28,6 +30,7 @@
 
 <div class="screen" id="menu">
   <h1>المحطة الأخيرة</h1>
+  <div class="rule"></div>
   <button id="continue" hidden>متابعة</button>
   <button id="new">ابدأ اللعب</button>
   <button data-settings>الإعدادات</button>
@@ -49,6 +52,7 @@
   <label>جودة الرسوم
     <select id="set-quality"><option value="low">منخفضة</option><option value="medium">متوسطة</option><option value="high">عالية (ظلال)</option></select>
   </label>
+  <p>دقة الخامات تتغير بعد إعادة فتح اللعبة</p>
   <button id="settingsBack">رجوع</button>
 </div>
 
@@ -77,9 +81,10 @@
   if (location.protocol === 'file:') document.getElementById('loading').textContent = 'لا تعمل اللعبة بفتح الملف مباشرة. ارفعها على GitHub Pages (انظر README).';
 </script>
 <script type="module">
-  import('./main.js')
+  // نمنح المتصفح فرصة لرسم شاشة التحميل قبل توليد الخامات
+  requestAnimationFrame(() => setTimeout(() => import('./main.js')
     .then(() => document.getElementById('loading').remove())
-    .catch((e) => { document.getElementById('loading').textContent = 'تعذّر التشغيل: ' + e.message; });
+    .catch((e) => { document.getElementById('loading').textContent = 'تعذّر التشغيل: ' + e.message; }), 30));
 </script>
 </body>
 </html>
