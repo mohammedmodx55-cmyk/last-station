@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#05070a">
+<title>المحطة الأخيرة</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="view"></canvas>
+
+<div id="hud" hidden>
+  <div id="objective"></div>
+  <div id="inventory"></div>
+  <div id="fps"></div>
+  <button id="pauseBtn" aria-label="إيقاف مؤقت">II</button>
+  <div id="crosshair"></div>
+  <div id="prompt"></div>
+  <div id="thought"></div>
+  <div id="stick"><div id="knob"></div></div>
+  <div id="actions">
+    <button id="use" disabled>تفاعل</button>
+    <button id="light" disabled>مصباح</button>
+  </div>
+</div>
+
+<div class="screen" id="menu">
+  <h1>المحطة الأخيرة</h1>
+  <button id="continue" hidden>متابعة</button>
+  <button id="new">ابدأ اللعب</button>
+  <button data-settings>الإعدادات</button>
+  <p>يُفضَّل إمساك الهاتف بالعرض واستخدام سماعات</p>
+</div>
+
+<div class="screen" id="pause" hidden>
+  <h2>إيقاف مؤقت</h2>
+  <button id="resume">استئناف</button>
+  <button data-settings>الإعدادات</button>
+  <button id="toMenu">القائمة الرئيسية</button>
+</div>
+
+<div class="screen" id="settings" hidden>
+  <h2>الإعدادات</h2>
+  <label>مستوى الصوت <input type="range" id="set-volume" min="0" max="1" step="0.05"></label>
+  <label>أصوات البيئة <input type="range" id="set-ambience" min="0" max="1" step="0.05"></label>
+  <label>حساسية النظر <input type="range" id="set-sensitivity" min="0.4" max="2" step="0.1"></label>
+  <label>جودة الرسوم
+    <select id="set-quality"><option value="low">منخفضة</option><option value="medium">متوسطة</option><option value="high">عالية (ظلال)</option></select>
+  </label>
+  <button id="settingsBack">رجوع</button>
+</div>
+
+<div class="screen" id="doc" hidden>
+  <article>
+    <h2 id="docTitle"></h2>
+    <p id="docBody"></p>
+  </article>
+  <button id="docClose">حسنًا</button>
+</div>
+
+<div class="screen" id="ending" hidden>
+  <h2>يُتبع…</h2>
+  <p>انتهى الجزء الأول. المحطة لم تنتهِ منك بعد.</p>
+  <button id="keepExploring">مواصلة الاستكشاف</button>
+  <button id="endMenu">القائمة الرئيسية</button>
+</div>
+
+<div id="loading">جارٍ تحميل المحطة…</div>
+<script>
+  // رسالة واضحة بدل شاشة سوداء إن فشل التحميل
+  addEventListener('error', function (e) {
+    var el = document.getElementById('loading');
+    if (el) el.textContent = 'تعذّر التشغيل: ' + (e.message || 'ملف ناقص ' + (e.target && (e.target.src || e.target.href) || ''));
+  }, true);
+  if (location.protocol === 'file:') document.getElementById('loading').textContent = 'لا تعمل اللعبة بفتح الملف مباشرة. ارفعها على GitHub Pages (انظر README).';
+</script>
+<script type="module">
+  import('./main.js')
+    .then(() => document.getElementById('loading').remove())
+    .catch((e) => { document.getElementById('loading').textContent = 'تعذّر التشغيل: ' + e.message; });
+</script>
+</body>
+</html>
