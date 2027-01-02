@@ -31,7 +31,7 @@ renderer.toneMappingExposure = 1.25;
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x05070a);
-scene.fog = new THREE.FogExp2(0x070a0d, 0.036);
+scene.fog = new THREE.FogExp2(0x070a0d, 0.03);
 const camera = new THREE.PerspectiveCamera(70, 1, 0.05, 45);
 camera.rotation.order = 'YXZ';
 scene.add(camera);
@@ -87,7 +87,7 @@ const EVENTS = {
   fuseBang: () => { audio.play('bang', { x: 0, y: 2, z: -16.5 }); world.shake = 0.5; },
   powerClick: () => { audio.play('click', { x: 0, z: -16 }); say('power'); },
   bulbPop: () => { audio.play('pop', world.lamps.corridorB.pos); world.flicker = 0.7; },
-  endHorn: () => audio.play('horn', { x: -9, z: -24 }),
+  endHorn: () => audio.play('horn', { x: -15, z: -25 }),
   endShake: () => { world.shake = 3; world.flicker = 3; },
   endThought: () => say('done'),
   endCard: () => { flags().endingShown = true; setMode('doc', 'ending'); },
@@ -123,6 +123,7 @@ function applyQuality() {
   world.hemi.intensity = q.pbr ? 0.5 : 0.8;
   world.dust.visible = world.water.visible = q.normals;
   world.grime.visible = q.normals;
+  world.ballast.count = q.normals ? 760 : 380;          // نصف الحصى في الجودة المنخفضة
   resize();
 }
 function resize() {
@@ -218,6 +219,8 @@ function animate(dt) {
     const s = d.t * d.t * (3 - 2 * d.t);
     d.group.position[d.axis] = d.closed + (d.open - d.closed) * s + Math.sin(d.jiggle * 70) * 0.035 * d.jiggle;
   }
+  const hidden = world.doors.platform.t === 0 && camera.position.z > -15.9;
+  for (const m of world.beyondDoor) m.visible = !hidden;
   world.trip = Math.max(0, (world.trip || 0) - dt);
   if (world.trip > 0) world.panelLamp.color.setHex(Math.sin(world.trip * 30) > 0 ? 0xff2a1a : 0x200000);
   else world.panelLamp.color.setHex(f.power ? 0x33ff66 : f.fusePlaced ? 0xaa6a00 : 0x330000);
@@ -237,7 +240,7 @@ const actions = {
     if (flags().torch) return;
     lightOn = true; setFlag('torch'); audio.play('pickup'); say('torch'); later(5, 'torchBang');
   },
-  exit() { audio.play('locked', { x: 0, z: 9.7 }); say('exit'); },
+  exit() { audio.play('locked', { x: 0, z: 11.7 }); say('exit'); },
   clock() { say(flags().power ? 'clockAfter' : 'clock'); },
   poster() { audio.play('paper'); say(flags().power ? 'posterChanged' : 'poster'); },
   controlDoor() {
@@ -275,7 +278,7 @@ const actions = {
     if (!flags().power) { world.doors.platform.jiggle = 0.45; audio.play('locked', { x: 0, z: -16 }); return say('platformLocked'); }
     audio.play('door', { x: 0, z: -16 }); setFlag('platformOpen');
   },
-  callbox() { say(flags().power ? 'callboxAfter' : 'callbox'); if (flags().power) audio.play('horn', { x: 9, z: -24 }); },
+  callbox() { say(flags().power ? 'callboxAfter' : 'callbox'); if (flags().power) audio.play('horn', { x: 15, z: -25 }); },
 };
 
 /** يحدّث الهدف والنص والإبراز معًا */
@@ -317,7 +320,7 @@ function triggers() {
   }
   if (!f.ending && f.power && z < -18.3) {
     setFlag('ending');
-    audio.play('rumble', { x: -9, z: -24 });
+    audio.play('rumble', { x: -15, z: -25 });
     later(3, 'endHorn');
     later(3.5, 'endShake');
     later(8, 'endThought');

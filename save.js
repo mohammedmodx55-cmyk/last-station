@@ -20,7 +20,7 @@ function write(key, value) {
 
 const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 // حدود الخريطة (مع هامش). وسّعها عند إضافة مناطق جديدة.
-const inMap = (p) => Number.isFinite(p.x) && Number.isFinite(p.z) && Math.abs(p.x) <= 11 && p.z >= -27 && p.z <= 11;
+const inMap = (p) => Number.isFinite(p.x) && Number.isFinite(p.z) && Math.abs(p.x) <= 16 && p.z >= -28 && p.z <= 13;
 
 /** يعيد الحفظ بعد التحقق منه، أو null إن كان غائبًا أو فاسدًا */
 export function loadGame() {

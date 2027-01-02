@@ -78,7 +78,8 @@ export function bake(group) {
 }
 
 // المناطق: تفصل الدمج حتى يُستبعد ما هو خارج مجال الرؤية
-const zoneOf = (x, z) => (z > 0 ? 0 : z < -15.7 ? 2 : 1);
+// 0 الصالة، 1 الممر وغرفة التحكم (وجدار باب الرصيف)، 2 ما خلف ذلك الباب
+const zoneOf = (x, z) => (z > 0 ? 0 : z < -16.3 ? 2 : 1);
 
 export function createKit() {
   const batches = new Map();
@@ -112,9 +113,12 @@ export function createKit() {
     if (!batches.has(key)) batches.set(key, { material: m, geos: [] });
     batches.get(key).geos.push(g);
   }
-  /** رأس مسمار سداسي. axis: اتجاه بروزه */
-  const bolt = (m, x, y, z, axis = 'y', r = 0.022) =>
-    add(new THREE.CylinderGeometry(r, r * 1.25, r * 0.9, 6), m, x, y, z, axis === 'z' ? Math.PI / 2 : 0, 0, axis === 'x' ? Math.PI / 2 : 0);
+  /** رأس مسمار: ثماني أوجه مفلطح (8 مثلثات) يظهر من الجهتين. axis: اتجاه بروزه */
+  const bolt = (m, x, y, z, axis = 'y', r = 0.022) => {
+    const g = new THREE.OctahedronGeometry(r * 1.3);
+    g.scale(1, 0.55, 1);
+    add(g, m, x, y, z, axis === 'z' ? Math.PI / 2 : 0, 0, axis === 'x' ? Math.PI / 2 : 0);
+  };
   /** جسم دوراني من مقطع [نصف قطر، ارتفاع] */
   const lathe = (profile, m, x, y, z, seg = 14) => {
     const g = new THREE.LatheGeometry(profile.map(([r, h]) => new THREE.Vector2(r, h)), seg);
@@ -122,8 +126,9 @@ export function createKit() {
   };
 
   function finish(scene) {
-    return [...batches.values()].map(({ material, geos }) => {
+    return [...batches].map(([key, { material, geos }]) => {
       const mesh = new THREE.Mesh(mergeGeos(geos), material);
+      mesh.userData.zone = Number(key.split('|')[0]);
       mesh.receiveShadow = true; mesh.castShadow = true; mesh.matrixAutoUpdate = false;
       scene.add(mesh);
       return mesh;

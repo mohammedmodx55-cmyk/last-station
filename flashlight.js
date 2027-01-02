@@ -32,7 +32,8 @@ export function createFlashlightRig(camera, light) {
   add(new THREE.CapsuleGeometry(0.018, 0.03, 3, 8), glove, 0.007, -0.018, 0.022, Math.PI / 2);
   for (let i = 0; i < 4; i++) add(new THREE.TorusGeometry(0.0168, 0.0064, 6, 12, Math.PI * 1.3), glove, 0, 0, 0.002 + i * 0.0108, 0, 0, Math.PI * 0.85);
   add(new THREE.CapsuleGeometry(0.0062, 0.022, 3, 8), glove, -0.006, 0.0145, 0.022, Math.PI / 2, 0, -0.2);
-  add(new THREE.CylinderGeometry(0.019, 0.032, 0.17, 10), sleeve, 0.026, -0.055, 0.105, 1.05, 0, 0.35);
+  // الساعد يبدأ من المعصم وينزل نحو اللاعب (الطرف الضيق عند اليد)
+  add(new THREE.CylinderGeometry(0.018, 0.029, 0.15, 10), sleeve, 0.036, -0.061, 0.102, -1.05, 0, 0.35);
   bake(model);
   model.traverse((o) => { o.castShadow = o.receiveShadow = false; o.raycast = () => {}; });
 
@@ -41,10 +42,17 @@ export function createFlashlightRig(camera, light) {
   /** يضبط موضع اليد حسب أبعاد الشاشة: أسفل اليمين دون تغطية المنتصف أو الأزرار */
   function layout() {
     const d = 0.2, hh = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * d, hw = hh * camera.aspect;
-    const x = hw * (camera.aspect < 1 ? -0.04 : 0.38), y = -hh * (camera.aspect < 1 ? 0.52 : 0.68);
+    const tall = camera.aspect < 1;
+    let x = hw * 0.38, y = -hh * 0.68, scale = 0.78;
+    if (tall) {
+      // بالطول: يتّسع المصباح للفراغ بين العصا (150 بكسل) والأزرار (90 بكسل)، فيصغر على الشاشات الضيقة
+      scale = 0.35 * THREE.MathUtils.clamp((innerWidth - 250) / (0.17 * innerHeight), 0.5, 1);
+      const px = innerWidth / 2 + 30 - 0.046 * innerHeight * (scale / 0.35);
+      x = hw * (px / innerWidth * 2 - 1); y = -hh * 0.52;
+    }
     rig.position.set(x, y, -d);
-    rig.scale.setScalar(camera.aspect < 1 ? 0.35 : 0.78);   // بالطول: أصغر، بين العصا والأزرار
-    rig.rotation.set(0.2, 0.3, 0);
+    rig.scale.setScalar(scale);
+    rig.rotation.set(0.2, 0.3, tall ? -0.28 : 0);     // بالطول: الساعد ينزل بين العصا والأزرار
     light.position.set(x * 0.8, y * 0.8, -d - 0.05);
     light.target.position.set(0, 0, -6);
   }

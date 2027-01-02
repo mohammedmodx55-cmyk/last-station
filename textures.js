@@ -87,10 +87,38 @@ const SURFACES = {
     if (Math.min(u, 1 - u, v, 1 - v) < 0.005) { shade(p, 0.35); p.h = 0.1; }       // فاصل صب
     crack(p, u, v);
   } },
+  // أرضية صالة التذاكر: بلاط كبير بلونين متعاقبين، أبلاه المشي
+  checker: { size: 512, bump: 1.8, px: (p, u, v) => {
+    const cu = u * 4, cv = v * 4, col = Math.floor(cu), row = Math.floor(cv), fx = cu - col, fy = cv - row;
+    const d = Math.min(fx, 1 - fx, fy, 1 - fy) / 4, fine = at(NB, u * 6, v * 6), dark = (col + row) % 2;
+    if (d < 0.003) paint(p, [46, 40, 32], 0.15, 0.97);
+    else {
+      paint(p, dark ? [60, 63, 56] : [124, 112, 92], 0.6, 0.42 + fine * 0.15);
+      shade(p, 0.9 + hash(col, row) * 0.2 + (at(NB, u * 14, v * 14) - 0.5) * 0.35);
+      crack(p, u, v);
+    }
+    const dirt = smooth(0.4, 0.72, at(NA, u, v)); mix(p, [54, 44, 30], dirt * 0.65); p.rough += dirt * 0.45;
+    const scuff = smooth(0.55, 0.75, at(NC, u * 5, v * 5)); mix(p, [86, 74, 56], scuff * 0.4);
+  } },
+  // رخام سطح الشباك
+  marble: { size: 256, bump: 0.6, px: (p, u, v) => {
+    const vein = Math.abs(Math.sin((u * 3 + v + at(NA, u * 2, v * 2) * 3.5) * Math.PI * 2));
+    paint(p, [176, 170, 156], 0.6, 0.22 + at(NB, u * 5, v * 5) * 0.15);
+    mix(p, [84, 78, 70], (1 - smooth(0, 0.18, vein)) * 0.75);
+    mix(p, [70, 56, 36], smooth(0.55, 0.75, at(NC, u, v)) * 0.45);
+  } },
+  // طلاء قديم على صاج العربة: أملس، باهت، متقشر في بقع قليلة (يُلوَّن من الخامة)
+  paint: { size: 256, bump: 1.2, px: (p, u, v) => {
+    const fine = at(NB, u * 6, v * 6), chip = at(NA, u * 4 + 0.2, v * 4) + (fine - 0.5) * 0.4;
+    paint(p, [214, 214, 206], 0.6, 0.42 + fine * 0.1);
+    shade(p, 0.86 + at(NC, u, v) * 0.22 + (fine - 0.5) * 0.08);
+    mix(p, [150, 128, 104], smooth(0.5, 0.75, at(NC, u * 8, v * 0.5)) * 0.35);     // سيلان رأسي
+    if (chip > 0.765) paint(p, chip > 0.79 ? [128, 78, 46] : [176, 150, 124], 0.35 + fine * 0.2, 0.88);
+  } },
   plaster: { size: 256, bump: 2, px: (p, u, v) => {
     const fine = at(NB, u * 4, v * 4), peel = at(NA, u * 2, v * 2) + (fine - 0.5) * 0.28;
-    if (peel > 0.6) paint(p, [96, 86, 72], 0.3 + fine * 0.2, 0.98);               // دهان متقشر
-    else paint(p, [128, 124, 110], peel > 0.575 ? 0.85 : 0.62, 0.88);
+    if (peel > 0.63) paint(p, [102, 93, 79], 0.3 + fine * 0.2, 0.98);               // دهان متقشر
+    else paint(p, [128, 124, 110], peel > 0.605 ? 0.85 : 0.62, 0.88);
     shade(p, 0.88 + fine * 0.24);
     const damp = smooth(0.55, 0.72, at(NC, u, v)); mix(p, [70, 50, 28], damp * 0.55);
     crack(p, u, v);
